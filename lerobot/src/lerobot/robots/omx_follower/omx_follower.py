@@ -151,7 +151,7 @@ class OmxFollower(Robot):
         with self.bus.torque_disabled():
             # First set operating modes per joint (EEPROM area requires torque disabled)
             # dxl11 shoulder_pan -> 4 (EXTENDED_POSITION)
-            self.bus.write("Operating_Mode", "shoulder_pan", 4, normalize=False)
+            self.bus.write("Operating_Mode", "shoulder_pan", 3, normalize=False)#Changing this from orginial it was 4 before
             # dxl12 shoulder_lift -> 3 (POSITION)
             self.bus.write("Operating_Mode", "shoulder_lift", 3, normalize=False)
             # dxl13 elbow_flex -> 3 (POSITION)
@@ -235,7 +235,7 @@ class OmxFollower(Robot):
 
         goal_pos = {key.removesuffix(".pos"): val for key, val in action.items() if key.endswith(".pos")}
 
-        # Cap goal position when too far away from present position.
+        # Cap goal position when too far away from present position. #This is basically to avoid invalid position of the follower arm.
         # /!\ Slower fps expected due to reading from the follower.
         if self.config.max_relative_target is not None:
             present_pos = self.bus.sync_read("Present_Position")

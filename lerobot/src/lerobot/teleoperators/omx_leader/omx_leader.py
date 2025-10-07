@@ -146,7 +146,7 @@ class OmxLeader(Teleoperator):
         # 1) Set operating modes first (EEPROM writes require torque disabled)
         for motor in ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex"]:
             self.bus.write("Operating_Mode", motor, OperatingMode.CURRENT.value, normalize=False)
-        self.bus.write("Operating_Mode", "gripper", OperatingMode.CURRENT_POSITION.value, normalize=False)
+        self.bus.write("Operating_Mode", "gripper", OperatingMode.CURRENT.value, normalize=False) #Chaning this parameter from current to current position to ensure that we can have the gripper work properly
 
         # 2) Common per-joint settings
         for motor in self.bus.motors:
