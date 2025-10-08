@@ -38,11 +38,11 @@ class OmxFollower(Robot):
         self.bus = DynamixelMotorsBus(
             port=self.config.port,
             motors = {
-                "shoulder_pan":  Motor(11, "xm430-w350", MotorNormMode.DEGREES),
-                "shoulder_lift": Motor(12, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "elbow_flex":    Motor(13, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "wrist_flex":    Motor(14, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "gripper":       Motor(15, "xm430-w350", MotorNormMode.RANGE_0_100),
+                "shoulder_pan":  Motor(1, "xm430-w350", MotorNormMode.DEGREES),
+                "shoulder_lift": Motor(2, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "elbow_flex":    Motor(3, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "wrist_flex":    Motor(4, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "gripper":       Motor(5, "xm430-w350", MotorNormMode.RANGE_0_100),
             },
             calibration=self.calibration,
         )

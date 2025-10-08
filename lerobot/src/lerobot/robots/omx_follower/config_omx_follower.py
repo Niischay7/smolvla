@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 
-from lerobot.common.cameras import CameraConfig
-from lerobot.common.cameras.opencv import OpenCVCameraConfig
-from lerobot.common.robots import RobotConfig
+from lerobot.cameras import CameraConfig
+from lerobot.cameras.opencv import OpenCVCameraConfig
+from lerobot.robots import RobotConfig
 
 
 @RobotConfig.register_subclass("omx_follower")
@@ -20,7 +20,7 @@ class Omx_FollowerConfig(RobotConfig): #This is the same as koch follower arm so
     max_relative_target: float | dict[str, float] | None = None
 
     # cameras
-    cameras: dict[str, CameraConfig] = field(default_factory=lambda: {"front": OpenCVCameraConfig()})
+    cameras: dict[str, CameraConfig] = field(default_factory=lambda: {"front": OpenCVCameraConfig(index_or_path=0)})
 
     # Set to `True` for backward compatibility with previous policies/dataset
     use_degrees: bool = False

@@ -17,7 +17,7 @@
 import logging
 import time
 
-from lerobot.errors import DeviceAlreadyConnectedError, DeviceNotConnectedError
+from lerobot.utils.errors import DeviceAlreadyConnectedError, DeviceNotConnectedError
 from lerobot.motors import Motor, MotorCalibration, MotorNormMode
 from lerobot.motors.dynamixel import (
     DriveMode,
@@ -49,11 +49,11 @@ class OmxLeader(Teleoperator):
         self.bus = DynamixelMotorsBus(
             port=self.config.port,
             motors = {
-                "shoulder_pan":  Motor(11, "xm430-w350", MotorNormMode.DEGREES),
-                "shoulder_lift": Motor(12, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "elbow_flex":    Motor(13, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "wrist_flex":    Motor(14, "xm430-w350", MotorNormMode.RANGE_M100_100),
-                "gripper":       Motor(15, "xm430-w350", MotorNormMode.RANGE_0_100),
+                "shoulder_pan":  Motor(21, "xm430-w350", MotorNormMode.DEGREES),
+                "shoulder_lift": Motor(22, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "elbow_flex":    Motor(23, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "wrist_flex":    Motor(24, "xm430-w350", MotorNormMode.RANGE_M100_100),
+                "gripper":       Motor(25, "xm430-w350", MotorNormMode.RANGE_0_100),
             },
             calibration=self.calibration,
         )
@@ -146,7 +146,7 @@ class OmxLeader(Teleoperator):
         # 1) Set operating modes first (EEPROM writes require torque disabled)
         for motor in ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex"]:
             self.bus.write("Operating_Mode", motor, OperatingMode.CURRENT.value, normalize=False)
-        self.bus.write("Operating_Mode", "gripper", OperatingMode.CURRENT.value, normalize=False) #Chaning this parameter from current to current position to ensure that we can have the gripper work properly
+        self.bus.write("Operating_Mode", "gripper", OperatingMode.CURRENT_POSITION.value, normalize=False) #Chaning this parameter from current to current position to ensure that we can have the gripper work properly
 
         # 2) Common per-joint settings
         for motor in self.bus.motors:
