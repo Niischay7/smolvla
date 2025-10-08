@@ -164,7 +164,7 @@ class OmxLeader(Teleoperator):
         self.bus.write("Current_Limit", "gripper", 300, normalize=False)
 
         # Keep gripper torque enabled for physical trigger behavior
-        self.bus.enable_torque("gripper") 
+        #self.bus.enable_torque("gripper") 
         if self.is_calibrated:
             self.bus.write("Goal_Position", "gripper", self.config.gripper_open_pos)
 
