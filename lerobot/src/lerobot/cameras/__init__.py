@@ -14,4 +14,15 @@
 
 from .camera import Camera
 from .configs import CameraConfig, ColorMode, Cv2Rotation
+from .oak import OAKCamera, OAKCameraConfig
 from .utils import make_cameras_from_configs
+
+__all__ = [
+    "Camera",
+    "CameraConfig",
+    "ColorMode",
+    "Cv2Rotation",
+    "OAKCamera",
+    "OAKCameraConfig",
+    "make_cameras_from_configs",
+]

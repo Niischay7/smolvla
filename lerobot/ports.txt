@@ -1,0 +1,16 @@
+follower -> /dev/ttyUSB1
+leader - > /dev/ttyUSB0
+207322250030 -> ralsense id
+194430103136152F00 -> OAK
+
+
+lerobot-record \
+  --robot.type=omx_follower \
+  --robot.port=/dev/ttyUSB1 \
+  --robot.cameras='{"left": {"type": "intelrealsense", "serial_number_or_name": "207322250030", "fps": 30, "width": 640, "height": 480}, "wrist": {"type": "oak", "device_id": "194430103136152F00", "fps": 30, "width": 1280, "height": 720, "socket": "CAM_A"}}' \
+  --teleop.type=omx_leader \
+  --teleop.port=/dev/ttyUSB0 \
+  --dataset.repo_id=omx-robot-dataset \
+  --dataset.num_episodes=5 \
+  --dataset.single_task="Pick and place object" \
+  --display_data=true

@@ -20,7 +20,7 @@ class Omx_FollowerConfig(RobotConfig): #This is the same as koch follower arm so
     max_relative_target: float | dict[str, float] | None = None
 
     # cameras
-    cameras: dict[str, CameraConfig] = field(default_factory=lambda: {"front": OpenCVCameraConfig(index_or_path=0)})
+    cameras: dict[str, CameraConfig] = field(default_factory=dict)
 
     # Set to `True` for backward compatibility with previous policies/dataset
     use_degrees: bool = False
