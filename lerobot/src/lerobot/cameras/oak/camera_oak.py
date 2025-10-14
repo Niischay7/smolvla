@@ -393,36 +393,68 @@ class OAKCamera(Camera):
             logger.warning(f"Failed to read depth frame from {self}: {e}")
             return None
 
-    def async_read(self) -> np.ndarray:
+    def async_read(self, timeout_ms: float = 200) -> np.ndarray:
         """
-        Return the most recently captured frame from the async capture thread.
+        Reads the latest available frame data asynchronously.
 
-        This method provides access to frames captured in the background by a separate
-        thread, allowing for non-blocking frame retrieval.
+        This method retrieves the most recent frame captured by the background
+        read thread. It does not block waiting for the camera hardware directly,
+        but may wait up to timeout_ms for the background thread to provide a frame.
+
+        Args:
+            timeout_ms (float): Maximum time in milliseconds to wait for a frame
+                to become available. Defaults to 200ms (0.2 seconds).
 
         Returns:
             np.ndarray: The latest captured frame.
 
         Raises:
             DeviceNotConnectedError: If the camera is not connected.
-            RuntimeError: If the async capture thread is not running or no frame is available.
+            TimeoutError: If no frame data becomes available within the specified timeout.
+            RuntimeError: If the background thread died unexpectedly.
         """
         if not self.is_connected:
             raise DeviceNotConnectedError(f"{self} is not connected. Call connect() first.")
 
+        # Start async capture thread if not running
         if self.thread is None or not self.thread.is_alive():
-            raise RuntimeError(
-                f"Async capture thread is not running for {self}. "
-                "This should not happen. Please report this issue on GitHub."
+            self._start_capture_thread()
+
+        # Wait for a new frame with timeout
+        if not self.new_frame_event.wait(timeout=timeout_ms / 1000.0):
+            thread_alive = self.thread is not None and self.thread.is_alive()
+            raise TimeoutError(
+                f"Timed out waiting for frame from {self} after {timeout_ms} ms. "
+                f"Read thread alive: {thread_alive}."
             )
 
+        # Get the latest frame
         with self.frame_lock:
             if self.latest_frame is None:
                 raise RuntimeError(
                     f"No frame available from async capture thread for {self}. "
                     "This should not happen. Please report this issue on GitHub."
                 )
+            self.new_frame_event.clear()  # Clear the event for next frame
             return self.latest_frame.copy()
+
+    def _start_capture_thread(self) -> None:
+        """
+        Starts or restarts the background capture thread if it's not running.
+        
+        This method initializes the async capture thread that continuously reads
+        frames from the camera in the background.
+        """
+        if self.thread is not None and self.thread.is_alive():
+            self.thread.join(timeout=0.1)
+        if self.stop_event is not None:
+            self.stop_event.set()
+
+        self.stop_event = Event()
+        self.thread = Thread(target=self._capture_loop, args=(), name=f"{self}_capture_loop")
+        self.thread.daemon = True
+        self.thread.start()
+        logger.debug(f"Started async capture thread for {self}")
 
     def _capture_loop(self) -> None:
         """
