@@ -27,6 +27,18 @@ lerobot-teleoperate \
     --teleop.port=/dev/tty.usbmodem58760431551 \
     --teleop.id=blue \
     --display_data=true
+
+    lerobot-teleoperate \
+    --robot.type=omx_follower \
+    --robot.port=/dev/tty.USB0 \
+    --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 1920, height: 1080, fps: 30}}" \
+    --robot.id=folower \
+    --teleop.type=omx_leader \
+    --teleop.port=/dev/ttyUSB1 \
+    --teleop.id=lead \
+    --display_data=true
+
+    python3 lerobot_teleoperate.py     --robot.type=omx_follower     --robot.port=/dev/ttyUSB0     --robot.cameras="{}"     --robot.id=folower     --teleop.type=omx_leader     --teleop.port=/dev/ttyUSB1     --teleop.id=lead     --display_data=true
 ```
 
 Example teleoperation with bimanual so100:

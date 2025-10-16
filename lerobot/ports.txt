@@ -6,11 +6,15 @@ leader - > /dev/ttyUSB0
 
 lerobot-record \
   --robot.type=omx_follower \
-  --robot.port=/dev/ttyUSB1 \
+  --robot.port=/dev/ttyUSB0 \
+  --robot.id=folower \
+  --robot.calibration_dir=/home/sid/BTP_OMX_Lerobot/lerobot/src/lerobot/robots/omx_follower/calibration \
   --robot.cameras='{"left": {"type": "intelrealsense", "serial_number_or_name": "207322250030", "fps": 30, "width": 640, "height": 480}, "wrist": {"type": "oak", "device_id": "194430103136152F00", "fps": 30, "width": 1280, "height": 720, "socket": "CAM_A"}}' \
   --teleop.type=omx_leader \
-  --teleop.port=/dev/ttyUSB0 \
-  --dataset.repo_id=omx-robot-dataset \
+  --teleop.port=/dev/ttyUSB1 \
+  --teleop.id=lead \
+  --teleop.calibration_dir=/home/sid/BTP_OMX_Lerobot/lerobot/src/lerobot/teleoperators/omx_leader/calibration \
+  --dataset.repo_id=TheSlothThatCodes/test_btp \
   --dataset.num_episodes=5 \
   --dataset.single_task="Pick and place object" \
   --display_data=true
