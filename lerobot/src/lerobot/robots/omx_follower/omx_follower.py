@@ -3,6 +3,8 @@ import time
 from functools import cached_property
 from typing import Any
 
+import cv2
+
 from lerobot.cameras.utils import make_cameras_from_configs
 from lerobot.motors import Motor, MotorCalibration, MotorNormMode
 from lerobot.motors.dynamixel import (
@@ -55,9 +57,17 @@ class OmxFollower(Robot):
 
     @property
     def _cameras_ft(self) -> dict[str, tuple]:
-        return {
-            cam: (self.config.cameras[cam].height, self.config.cameras[cam].width, 3) for cam in self.cameras
-        }
+        features = {}
+        for cam in self.cameras:
+            cam_config = self.config.cameras[cam]
+            # For OAK cameras, swap width and height because we rotate 90 degrees
+            from lerobot.cameras.oak import OAKCamera
+            if isinstance(self.cameras[cam], OAKCamera):
+                # After 90-degree rotation: width becomes height, height becomes width
+                features[cam] = (cam_config.width, cam_config.height, 3)
+            else:
+                features[cam] = (cam_config.height, cam_config.width, 3)
+        return features
 
     @cached_property
     def observation_features(self) -> dict[str, type | tuple]:
@@ -211,7 +221,14 @@ class OmxFollower(Robot):
         # Capture images from cameras
         for cam_key, cam in self.cameras.items():
             start = time.perf_counter()
-            obs_dict[cam_key] = cam.async_read()
+            frame = cam.async_read()
+            
+            # Apply 90-degree clockwise rotation for OAK cameras during recording
+            from lerobot.cameras.oak import OAKCamera
+            if isinstance(cam, OAKCamera):
+                frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+            
+            obs_dict[cam_key] = frame
             dt_ms = (time.perf_counter() - start) * 1e3
             logger.debug(f"{self} read {cam_key}: {dt_ms:.1f}ms")
 

@@ -30,8 +30,8 @@ lerobot-teleoperate \
 
     lerobot-teleoperate \
     --robot.type=omx_follower \
-    --robot.port=/dev/tty.USB0 \
-    --robot.cameras="{ front: {type: opencv, index_or_path: 0, width: 1920, height: 1080, fps: 30}}" \
+    --robot.port=/dev/ttyUSB0 \
+    --robot.cameras="{}" \
     --robot.id=folower \
     --teleop.type=omx_leader \
     --teleop.port=/dev/ttyUSB1 \
