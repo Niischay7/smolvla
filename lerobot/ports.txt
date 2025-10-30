@@ -1,14 +1,18 @@
 follower -> /dev/ttyUSB1
 leader - > /dev/ttyUSB0
-207322250030 -> ralsense id
+207322250030 -> realsense id
 194430103136152F00 -> OAK
+/dev/video8 -> phone camera (via OBS/DroidCam)
+/dev/video0 -> laptop integrated camera
+/dev/video2-7 -> Intel RealSense camera
 
+# FIXED: Phone (top) + RealSense (wrist) setup
 lerobot-record \
   --robot.type=omx_follower \
   --robot.port=/dev/ttyUSB0 \
   --robot.id=folower \
   --robot.calibration_dir=/home/sid/BTP_OMX_Lerobot/lerobot/src/lerobot/robots/omx_follower/calibration \
-  --robot.cameras='{"top": {"type": "intelrealsense", "serial_number_or_name": "207322250030", "fps": 30, "width": 640, "height": 480}, "wrist": {"type": "oak", "device_id": "194430103136152F00", "fps": 30, "width": 1280, "height": 720, "socket": "CAM_A"}}' \
+  --robot.cameras='{"top": {"type": "opencv", "index_or_path": "/dev/video8", "fps": 30, "width": 640, "height": 480}, "wrist": {"type": "intelrealsense", "serial_number_or_name": "207322250030", "fps": 30, "width": 640, "height": 480}}' \
   --teleop.type=omx_leader \
   --teleop.port=/dev/ttyUSB1 \
   --teleop.id=lead \
@@ -17,10 +21,8 @@ lerobot-record \
   --dataset.num_episodes=5 \
   --dataset.single_task="Pick the battery and place it in the box" \
   --display_data=true \
-  --dataset.reset_time_s=10 \
-  --dataset.video=false \
-  --resume=True \
-  --dataset.root=/home/sid/.cache/huggingface/lerobot/TheSlothThatCodes/test_btp
+  --dataset.reset_time_s=5
+
  
 
 

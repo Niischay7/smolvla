@@ -28,6 +28,7 @@ import av
 import fsspec
 import pyarrow as pa
 import torch
+from fractions import Fraction
 import torchvision
 from datasets.features.features import register_feature
 from PIL import Image
@@ -370,6 +371,8 @@ def encode_video_frames(
         output_stream.pix_fmt = pix_fmt
         output_stream.width = width
         output_stream.height = height
+        # Force consistent timebase to avoid concatenation issues
+        output_stream.time_base = Fraction(1, 90000)
 
         # Loop through input frames and encode them
         for input_data in input_list:
