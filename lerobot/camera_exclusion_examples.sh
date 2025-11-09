@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# Quick Reference: Camera Exclusion Feature for ACT Training
+# =============================================================
+
+echo "Camera Exclusion Feature - Quick Commands"
+echo "=========================================="
+echo ""
+
+# Example 1: Interactive prompt (user selects cameras)
+echo "1. INTERACTIVE MODE (recommended for first use):"
+echo "   lerobot-train \\"
+echo "     --dataset.repo_id=IRAS-Hub-IIITD/act_omx_new \\"
+echo "     --policy.type=act \\"
+echo "     --policy.repo_id=IRAS-Hub-IIITD/ACT_test \\"
+echo "     --output_dir=outputs/train/act_test \\"
+echo "     --policy.device=cuda \\"
+echo "     --batch_size=4 \\"
+echo "     --steps=30000"
+echo ""
+
+# Example 2: Exclude wrist camera
+echo "2. EXCLUDE WRIST CAMERA (train with front/top only):"
+echo "   lerobot-train \\"
+echo "     --dataset.repo_id=IRAS-Hub-IIITD/act_omx_new \\"
+echo "     --dataset.excluded_cameras='[\"wrist\"]' \\"
+echo "     --policy.type=act \\"
+echo "     --policy.repo_id=IRAS-Hub-IIITD/ACT_front_only \\"
+echo "     --output_dir=outputs/train/act_front_only \\"
+echo "     --policy.device=cuda \\"
+echo "     --batch_size=4 \\"
+echo "     --steps=30000"
+echo ""
+
+# Example 3: Exclude front camera  
+echo "3. EXCLUDE FRONT/TOP CAMERA (train with wrist only):"
+echo "   lerobot-train \\"
+echo "     --dataset.repo_id=IRAS-Hub-IIITD/act_omx_new \\"
+echo "     --dataset.excluded_cameras='[\"top\"]' \\"
+echo "     --policy.type=act \\"
+echo "     --policy.repo_id=IRAS-Hub-IIITD/ACT_wrist_only \\"
+echo "     --output_dir=outputs/train/act_wrist_only \\"
+echo "     --policy.device=cuda \\"
+echo "     --batch_size=4 \\"
+echo "     --steps=30000"
+echo ""
+
+# Example 4: Use all cameras (skip prompt)
+echo "4. USE ALL CAMERAS (skip prompt):"
+echo "   lerobot-train \\"
+echo "     --dataset.repo_id=IRAS-Hub-IIITD/act_omx_new \\"
+echo "     --dataset.excluded_cameras='[]' \\"
+echo "     --policy.type=act \\"
+echo "     --policy.repo_id=IRAS-Hub-IIITD/ACT_all_cameras \\"
+echo "     --output_dir=outputs/train/act_all \\"
+echo "     --policy.device=cuda \\"
+echo "     --batch_size=4 \\"
+echo "     --steps=30000"
+echo ""
+
+echo "=========================================="
+echo "USAGE NOTES:"
+echo "  - Excluded cameras receive BLACK images (all zeros)"
+echo "  - Model architecture remains unchanged"
+echo "  - Original dataset is not modified"
+echo "  - Interactive prompt appears only for ACT policy"
+echo ""
+echo "CAMERA NAMES FOR YOUR DATASET:"
+echo "  - 'top' or 'front' : Front/top-down camera"
+echo "  - 'wrist' : Wrist-mounted camera"
+echo ""
+echo "DOCUMENTATION:"
+echo "  - See: docs/camera_exclusion_feature.md"
+echo "  - Summary: CAMERA_EXCLUSION_IMPLEMENTATION.md"
+echo "=========================================="

@@ -1,0 +1,48 @@
+unset LD_LIBRARY_PATH
+
+```
+ACT TRAINING SCRIPT (with interactive camera selection)
+```
+lerobot-train \
+  --dataset.repo_id=TheSlothThatCodes/test_btp_with_video \
+  --policy.type=act \
+  --policy.repo_id=TheSlothThatCodes/BTP_OMX_ACT_test \
+  --output_dir=outputs/train/act_omx_test \
+  --job_name=act_omx_training \
+  --policy.device=cuda \
+  --batch_size=8 \
+  --steps=100000 \
+  --wandb.enable=true
+
+```
+ACT TRAINING SCRIPT (exclude specific cameras via command line)
+```
+lerobot-train \
+  --dataset.repo_id=TheSlothThatCodes/test_btp_with_video \
+  --dataset.excluded_cameras='["wrist"]' \
+  --policy.type=act \
+  --policy.repo_id=TheSlothThatCodes/BTP_OMX_ACT_test \
+  --output_dir=outputs/train/act_omx_test \
+  --job_name=act_omx_training \
+  --policy.device=cuda \
+  --batch_size=8 \
+  --steps=100000 \
+  --wandb.enable=true
+
+```
+SMOL VLA TRAINING SETUP SCRIPT
+```
+
+lerobot-train \
+  --policy.path=lerobot/smolvla_base \
+  --dataset.repo_id=IRAS-Hub-IIITD/act_omx_new \
+  --policy.repo_id=IRAS-Hub-IIITD/SmolVLAIter_1 \
+  --output_dir=outputs/train/smolvla_omx \
+  --job_name=smolvla_omx_training \
+  --policy.device=cuda \
+  --batch_size=4 \
+  --steps=10000 \
+  --eval_freq=2000 \
+  --save_freq=2000 \
+  --num_workers=4 \
+  --wandb.enable=true
