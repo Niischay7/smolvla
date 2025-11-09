@@ -161,6 +161,16 @@ def train(cfg: TrainPipelineConfig):
     torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = True
 
+    # Prompt for camera exclusion if not already specified and policy is ACT
+    if cfg.dataset.excluded_cameras is None and cfg.policy.type == "act" and not cfg.resume:
+        from lerobot.utils.camera_prompt import prompt_for_camera_exclusion
+        cfg.dataset.excluded_cameras = prompt_for_camera_exclusion(
+            repo_id=cfg.dataset.repo_id,
+            root=cfg.dataset.root,
+            revision=cfg.dataset.revision,
+            interactive=True
+        )
+
     logging.info("Creating dataset")
     dataset = make_dataset(cfg)
 

@@ -34,3 +34,17 @@ lerobot-replay \
   --dataset.repo_id=TheSlothThatCodes/test_btp \
   --dataset.episode=1 
   
+
+unset LD_LIBRARY_PATH
+
+lerobot-train \
+  --dataset.repo_id=TheSlothThatCodes/test_btp \
+  --policy.type=act \
+  --policy.repo_id=TheSlothThatCodes/BTP_OMX_ACT_test \
+  --output_dir=outputs/train/act_omx_test \
+  --job_name=act_omx_training \
+  --policy.device=cuda \
+  --batch_size=32 \
+  --steps=100000 \
+  --wandb.enable=true
+

@@ -128,4 +128,19 @@ def make_dataset(cfg: TrainPipelineConfig) -> LeRobotDataset | MultiLeRobotDatas
             for stats_type, stats in IMAGENET_STATS.items():
                 dataset.meta.stats[key][stats_type] = torch.tensor(stats, dtype=torch.float32)
 
+    # Apply camera filter transform if excluded cameras are specified
+    if cfg.dataset.excluded_cameras:
+        from lerobot.datasets.camera_filter_transform import CameraFilterTransform
+        
+        camera_filter = CameraFilterTransform(excluded_cameras=cfg.dataset.excluded_cameras)
+        
+        # Wrap the dataset's transform if it exists
+        if hasattr(dataset, 'transform') and dataset.transform is not None:
+            original_transform = dataset.transform
+            dataset.transform = lambda x: camera_filter(original_transform(x))
+        else:
+            dataset.transform = camera_filter
+        
+        logging.info(f"Camera filter applied: excluding cameras {cfg.dataset.excluded_cameras}")
+
     return dataset

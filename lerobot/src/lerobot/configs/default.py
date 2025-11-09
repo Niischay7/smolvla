@@ -35,6 +35,9 @@ class DatasetConfig:
     use_imagenet_stats: bool = True
     video_backend: str = field(default_factory=get_safe_default_codec)
     streaming: bool = False
+    # List of camera names to exclude from training (will be replaced with black images)
+    # Example: ["wrist", "side"] to exclude wrist and side cameras
+    excluded_cameras: list[str] | None = None
 
 
 @dataclass
