@@ -38,6 +38,9 @@ class DatasetConfig:
     # List of camera names to exclude from training (will be replaced with black images)
     # Example: ["wrist", "side"] to exclude wrist and side cameras
     excluded_cameras: list[str] | None = None
+    # List of camera names to exclude from training (will be replaced with black images)
+    # Example: ["wrist", "side"] to exclude wrist and side cameras
+    excluded_cameras: list[str] | None = None
 
 
 @dataclass

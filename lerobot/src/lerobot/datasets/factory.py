@@ -89,6 +89,15 @@ def make_dataset(cfg: TrainPipelineConfig) -> LeRobotDataset | MultiLeRobotDatas
             cfg.dataset.repo_id, root=cfg.dataset.root, revision=cfg.dataset.revision
         )
         delta_timestamps = resolve_delta_timestamps(cfg.policy, ds_meta)
+
+        # Filter out excluded cameras from delta_timestamps
+        if cfg.dataset.excluded_cameras and delta_timestamps:
+            for cam in cfg.dataset.excluded_cameras:
+                cam_key = f"observation.images.{cam}"
+                if cam_key in delta_timestamps:
+                    del delta_timestamps[cam_key]
+                    logging.info(f"Removed {cam_key} from delta_timestamps due to exclusion")
+
         if not cfg.dataset.streaming:
             dataset = LeRobotDataset(
                 cfg.dataset.repo_id,
@@ -99,6 +108,19 @@ def make_dataset(cfg: TrainPipelineConfig) -> LeRobotDataset | MultiLeRobotDatas
                 revision=cfg.dataset.revision,
                 video_backend=cfg.dataset.video_backend,
             )
+            
+            if cfg.dataset.excluded_cameras:
+                logging.info(f"Excluding cameras: {cfg.dataset.excluded_cameras}")
+                for cam in cfg.dataset.excluded_cameras:
+                    # Try to find the camera key
+                    cam_key = f"observation.images.{cam}"
+                    if cam_key in dataset.meta.features:
+                        del dataset.meta.info["features"][cam_key]
+                    elif cam in dataset.meta.features:
+                        del dataset.meta.info["features"][cam]
+                    else:
+                        logging.warning(f"Excluded camera '{cam}' not found in dataset features.")
+
         else:
             dataset = StreamingLeRobotDataset(
                 cfg.dataset.repo_id,
@@ -109,6 +131,18 @@ def make_dataset(cfg: TrainPipelineConfig) -> LeRobotDataset | MultiLeRobotDatas
                 revision=cfg.dataset.revision,
                 max_num_shards=cfg.num_workers,
             )
+            
+            if cfg.dataset.excluded_cameras:
+                logging.info(f"Excluding cameras: {cfg.dataset.excluded_cameras}")
+                for cam in cfg.dataset.excluded_cameras:
+                    # Try to find the camera key
+                    cam_key = f"observation.images.{cam}"
+                    if cam_key in dataset.meta.features:
+                        del dataset.meta.info["features"][cam_key]
+                    elif cam in dataset.meta.features:
+                        del dataset.meta.info["features"][cam]
+                    else:
+                        logging.warning(f"Excluded camera '{cam}' not found in dataset features.")
     else:
         raise NotImplementedError("The MultiLeRobotDataset isn't supported for now.")
         dataset = MultiLeRobotDataset(

@@ -27,6 +27,7 @@ from torch.optim import Optimizer
 from lerobot.configs import parser
 from lerobot.configs.train import TrainPipelineConfig
 from lerobot.datasets.factory import make_dataset
+from lerobot.datasets.lerobot_dataset import LeRobotDatasetMetadata
 from lerobot.datasets.sampler import EpisodeAwareSampler
 from lerobot.datasets.utils import cycle
 from lerobot.envs.factory import make_env
@@ -144,6 +145,33 @@ def train(cfg: TrainPipelineConfig):
     Args:
         cfg: A `TrainPipelineConfig` object containing all training configurations.
     """
+    # Interactive camera exclusion
+    if cfg.dataset.excluded_cameras is None and isinstance(cfg.dataset.repo_id, str):
+        try:
+            meta = LeRobotDatasetMetadata(cfg.dataset.repo_id, root=cfg.dataset.root)
+            camera_keys = meta.camera_keys
+            # Filter out "observation.images." prefix to get camera names
+            cameras = [key.replace("observation.images.", "") for key in camera_keys]
+            
+            if len(cameras) > 1:
+                print(f"\nFound cameras in dataset: {cameras}")
+                print("Do you want to exclude any cameras? (Enter comma-separated names, or press Enter to keep all)")
+                try:
+                    user_input = input("Excluded cameras: ").strip()
+                    if user_input:
+                        excluded = [cam.strip() for cam in user_input.split(",")]
+                        # Validate
+                        valid_excluded = [cam for cam in excluded if cam in cameras]
+                        if valid_excluded:
+                            cfg.dataset.excluded_cameras = valid_excluded
+                            logging.info(f"User excluded cameras: {valid_excluded}")
+                        else:
+                            logging.warning("No valid cameras selected for exclusion.")
+                except EOFError:
+                    pass
+        except Exception as e:
+            logging.warning(f"Could not check for cameras interactively: {e}")
+
     cfg.validate()
     logging.info(pformat(cfg.to_dict()))
 
@@ -221,7 +249,14 @@ def train(cfg: TrainPipelineConfig):
 
     logging.info("Creating optimizer and scheduler")
     optimizer, lr_scheduler = make_optimizer_and_scheduler(cfg, policy)
-    grad_scaler = GradScaler(device.type, enabled=cfg.policy.use_amp)
+
+    # Disable GradScaler for bfloat16 as it is not needed and not supported
+    use_scaler = cfg.policy.use_amp
+    if use_scaler and torch.cuda.is_bf16_supported():
+        logging.info("BFloat16 is supported. Disabling GradScaler as it is not needed for BFloat16.")
+        use_scaler = False
+
+    grad_scaler = GradScaler(device.type, enabled=use_scaler)
 
     step = 0  # number of policy updates (forward + backward + optim)
 
